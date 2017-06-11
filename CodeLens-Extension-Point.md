@@ -140,7 +140,7 @@ The target `mylanguage.codeLens` is used to define which Codelens provider shoul
 
 #  CodeLensStrategy
 
-Create an instance of CodeLensStrategy bound with the text viewer of your editor.
+Create an instance of CodeLensStrategy bound with the text viewer of your editor and target .
 
 ```java
 ITextViewer textViewer = ...
