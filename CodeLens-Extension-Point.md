@@ -1,3 +1,47 @@
+Here a quick tutorial to implements your own CodeLens inside your own editor.
+
+# Customize CodeLens 
+
+The first step is to create your own CodeLens class to register needed data used to resolve Codelens or implement action when the CodeLens is clicked: 
+ 
+```java
+package org.eclipse.codelens.samples;
+
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.text.provisional.codelens.CodeLens;
+import org.eclipse.swt.widgets.Display;
+
+public class ClassCodeLens extends CodeLens {
+
+	private String className;
+	
+	public ClassCodeLens(String className, int startLineNumber) {
+		super(startLineNumber);
+		this.className = className;
+	}
+
+	public String getClassName() {
+		return className;
+	}
+
+	@Override
+	public void open() {
+		Display.getDefault().asyncExec(new Runnable() {
+			
+			@Override
+			public void run() {				
+				MessageDialog.openInformation(Display.getDefault().getActiveShell(), "Open class CodeLens", ClassCodeLens.this.className);
+	
+			}
+		});		
+	}
+}
+```
+
+# ICodeLensProvider  class
+
+At this step you can implement you own CodeLens Provider like this:
+
 ```java
 package org.eclipse.codelens.samples;
 
@@ -66,6 +110,12 @@ public class ClassReferencesCodeLensProvider implements ICodeLensProvider {
 }
 ```
 
+## Extension Point
+
+You can register your custom CodeLens provider with Extension Point.
+
+The target `mylanguage.codeLens` is used to define which Codelens provider should be executed with your editor:
+ 
 ```xml
 <!-- "references" CodeLens -->
 <extension
@@ -88,13 +138,17 @@ public class ClassReferencesCodeLensProvider implements ICodeLensProvider {
 </extension>
 ```
 
+#  CodeLensStrategy
+
+Create an instance of CodeLensStrategy bound with the text viewer of your editor.
+
 ```java
 ITextViewer textViewer = ...
 CodeLensStrategy codelensStategy = new CodeLensStrategy(textViewer);		
 codelensStategy.addTarget("mylanguage.codeLens");
 ```
 
-When editor changed, codelens strategy should be updated.
+When editor changed, codelens strategy should be updated. In a Thread background or other thing update codelensStategy when your editor changed:
 
 ```java
 codelensStategy.reconcile(null, null);
