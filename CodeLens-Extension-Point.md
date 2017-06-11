@@ -1,4 +1,4 @@
-Here a quick tutorial to implements your own CodeLens inside your own editor.
+Here a quick tutorial to implement your own CodeLens inside your own editor.
 
 # Customize CodeLens 
 
