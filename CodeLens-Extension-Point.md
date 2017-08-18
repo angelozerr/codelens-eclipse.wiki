@@ -48,16 +48,19 @@ package org.eclipse.codelens.samples;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextViewer;
+import org.eclipse.jface.text.provisional.codelens.AbstractSyncCodeLensProvider;
 import org.eclipse.jface.text.provisional.codelens.Command;
 import org.eclipse.jface.text.provisional.codelens.ICodeLens;
-import org.eclipse.jface.text.provisional.codelens.ICodeLensProvider;
+import org.eclipse.jface.text.provisional.codelens.ICodeLensContext;
 
-public class ClassReferencesCodeLensProvider implements ICodeLensProvider {
+public class ClassReferencesCodeLensProvider extends AbstractSyncCodeLensProvider {
 
 	@Override
-	public ICodeLens[] provideCodeLenses(ITextViewer textViewer) {
+	public ICodeLens[] provideSyncCodeLenses(ICodeLensContext context, IProgressMonitor monitor) {
+		ITextViewer textViewer = context.getViewer();
 		IDocument document = textViewer.getDocument();
 		List<ICodeLens> lenses = new ArrayList<>();
 		int lineCount = document.getNumberOfLines();
@@ -79,7 +82,8 @@ public class ClassReferencesCodeLensProvider implements ICodeLensProvider {
 	}
 
 	@Override
-	public ICodeLens resolveCodeLens(ITextViewer textViewer, ICodeLens codeLens) {
+	public ICodeLens resolveSyncCodeLens(ICodeLensContext context, ICodeLens codeLens, IProgressMonitor monitor) {
+		ITextViewer textViewer = context.getViewer();
 		IDocument document = textViewer.getDocument();
 		String className = ((ClassCodeLens) codeLens).getClassName();
 		int refCount = 0;
@@ -123,7 +127,7 @@ The target `mylanguage.codeLens` is used to define which Codelens provider shoul
    <codeLensProvider
          name="References"
          class="org.eclipse.codelens.samples.ClassReferencesCodeLensProvider"
-         target="mylanguage.codeLens">
+         targetId="mylanguage.codeLens">
    </codeLensProvider>
 </extension>
 
@@ -133,7 +137,7 @@ The target `mylanguage.codeLens` is used to define which Codelens provider shoul
    <codeLensProvider
          name="Implementations"
          class="org.eclipse.codelens.samples.ClassImplementationsCodeLensProvider"
-         target="mylanguage.codeLens">
+         targetId="mylanguage.codeLens">
    </codeLensProvider>
 </extension>
 ```
@@ -144,7 +148,7 @@ Create an instance of CodeLensStrategy bound with the text viewer of your editor
 
 ```java
 ITextViewer textViewer = ...
-CodeLensStrategy codelensStategy = new CodeLensStrategy(textViewer);		
+CodeLensStrategy codelens = new CodeLensStrategy(new DefaultCodeLensContext(textViewer), false);		
 codelensStategy.addTarget("mylanguage.codeLens");
 ```
 
